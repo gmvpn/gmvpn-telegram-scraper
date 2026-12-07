@@ -11,17 +11,17 @@ on:
       max_messages:
         description: "Global maximum unique messages across all search terms"
         required: true
-        default: "280"
+        default: "700"
         type: string
       per_query_limit:
-        description: "Independent result budget for each of the seven search terms"
+        description: "Independent result budget for each of the six search terms"
         required: true
-        default: "40"
+        default: "100"
         type: string
       max_configs:
         description: "Maximum candidate configs to report"
         required: true
-        default: "100"
+        default: "1000"
         type: string
       timeout_seconds:
         description: "Hard execution budget in seconds"

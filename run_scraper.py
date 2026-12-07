@@ -37,14 +37,13 @@ SEARCH_TERMS = (
     "vmess",
     "trojan",
     "shadowsocks",
-    "hysteria2",
     "v2ray config",
     "کانفیگ",
 )
-DEFAULT_MAX_MESSAGES = 280
-DEFAULT_MAX_CONFIGS = 100
+DEFAULT_MAX_MESSAGES = 700
+DEFAULT_MAX_CONFIGS = 1000
 DEFAULT_TIMEOUT_SECONDS = 60
-DEFAULT_PER_QUERY_LIMIT = 40
+DEFAULT_PER_QUERY_LIMIT = 100
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 TEXT_MIME_TYPES = {
     "text/plain",
