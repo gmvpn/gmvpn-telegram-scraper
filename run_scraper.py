@@ -13,6 +13,11 @@ from telethon.errors import FloodWaitError
 from telethon.sessions import StringSession
 
 try:
+    import socks
+except Exception:
+    socks = None
+
+try:
     from app.config_links import CONFIG_REGEX, canonical_protocol, normalize_config_link
     from app.deduplicator import calculate_dedup_hash
     from app.db import Database
@@ -65,11 +70,28 @@ def extract_candidates(text: str, source: str, message_id: int, message_date: da
 
 
 async def discover(args) -> int:
-    api_id = int(os.getenv("TG_DISCOVERY_API_ID", "0"))
-    api_hash = os.getenv("TG_DISCOVERY_API_HASH", "").strip()
-    session_string = os.getenv("TG_DISCOVERY_SESSION_STRING", "").strip()
+    # Reuse the same credentials as the existing 13-channel backend scraper.
+    # Dedicated TG_DISCOVERY_* names remain accepted for standalone manual runs.
+    api_id = int(os.getenv("TG_API_ID") or os.getenv("TG_DISCOVERY_API_ID", "0"))
+    api_hash = (os.getenv("TG_API_HASH") or os.getenv("TG_DISCOVERY_API_HASH", "")).strip()
+    session_string = (os.getenv("TG_SESSION_STRING") or os.getenv("TG_DISCOVERY_SESSION_STRING", "")).strip()
     if not api_id or not api_hash or not session_string:
-        raise RuntimeError("TG_DISCOVERY_API_ID, TG_DISCOVERY_API_HASH and TG_DISCOVERY_SESSION_STRING are required")
+        raise RuntimeError("TG_API_ID, TG_API_HASH and TG_SESSION_STRING (or TG_DISCOVERY_* equivalents) are required")
+
+    proxy = None
+    proxy_host = (os.getenv("TG_PROXY_HOST") or "").strip()
+    proxy_port = (os.getenv("TG_PROXY_PORT") or "").strip()
+    if proxy_host and proxy_port.isdigit() and int(proxy_port) > 0:
+        if socks is None:
+            raise RuntimeError("PySocks is required when TG_PROXY_HOST/TG_PROXY_PORT are configured")
+        proxy = (
+            socks.SOCKS5,
+            proxy_host,
+            int(proxy_port),
+            os.getenv("TG_PROXY_RDNS", "true").lower() not in {"0", "false", "no"},
+            os.getenv("TG_PROXY_USER") or None,
+            os.getenv("TG_PROXY_PASS") or None,
+        )
 
     since = parse_datetime(args.since) if args.since else (
         datetime.now(timezone.utc) - timedelta(minutes=max(1, args.max_age_minutes))
@@ -79,6 +101,7 @@ async def discover(args) -> int:
     timeout_seconds = max(10, args.timeout_seconds)
     client = TelegramClient(
         StringSession(session_string), api_id, api_hash,
+        proxy=proxy,
         connection_retries=1, request_retries=1, auto_reconnect=False, timeout=15,
     )
 
