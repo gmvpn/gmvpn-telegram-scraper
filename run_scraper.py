@@ -298,10 +298,13 @@ async def discover(args) -> int:
                 term_raw = 0
                 term_unique = 0
                 term_candidates = 0
+                # Read a bounded multiple of the per-term quota so duplicate
+                # messages seen under other terms do not immediately exhaust it.
+                raw_query_cap = per_query_limit * 3
                 async for message in client.iter_messages(
                     None,
                     search=term,
-                    limit=per_query_limit,
+                    limit=raw_query_cap,
                 ):
                     raw_hits += 1
                     term_raw += 1
@@ -357,6 +360,8 @@ async def discover(args) -> int:
                         candidate_messages += 1
 
                     if len(candidates) >= max_configs:
+                        break
+                    if term_unique >= per_query_limit:
                         break
                     if unique_messages >= max_messages:
                         stop_reason = "global unique-message limit reached"
