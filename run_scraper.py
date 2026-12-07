@@ -154,6 +154,23 @@ def extract_candidates(text: str, source: str, message_id: int, message_date: da
             )
 
 
+def _message_key(message):
+    """Return a globally safe Telegram message identity (peer ID + local ID)."""
+    message_id = getattr(message, "id", None)
+    if message_id is None:
+        return None
+    peer_id = getattr(message, "chat_id", None)
+    if peer_id is None:
+        peer = getattr(message, "peer_id", None)
+        peer_id = (
+            getattr(peer, "channel_id", None)
+            or getattr(peer, "chat_id", None)
+            or getattr(peer, "user_id", None)
+            or str(peer)
+        )
+    return (str(peer_id), int(message_id))
+
+
 def _is_text_attachment(message) -> bool:
     media = getattr(message, "media", None)
     document = getattr(media, "document", None)
@@ -311,11 +328,13 @@ async def discover(args) -> int:
                     message_id = getattr(message, "id", None)
                     if message_id is None:
                         continue
-                    if message_id in seen_message_ids:
+                    # Telegram message IDs are scoped to a peer/channel.
+                    message_key = _message_key(message)
+                    if message_key in seen_message_ids:
                         duplicate_messages += 1
                         continue
 
-                    seen_message_ids.add(message_id)
+                    seen_message_ids.add(message_key)
                     unique_messages += 1
                     term_unique += 1
                     if unique_messages >= max_messages and term != SEARCH_TERMS[-1]:
