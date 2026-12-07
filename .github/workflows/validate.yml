@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install YAML validator
+        run: python -m pip install pyyaml
       - name: Compile Python
         run: python -m py_compile run_scraper.py
       - name: Validate workflow YAML files
