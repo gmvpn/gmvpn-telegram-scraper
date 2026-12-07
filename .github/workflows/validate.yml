@@ -38,7 +38,7 @@ jobs:
           import json
           from datetime import datetime, timedelta, timezone
           from types import SimpleNamespace
-          from run_scraper import _candidate_texts, effective_cutoff, extract_candidates
+          from run_scraper import _candidate_texts, _message_key, effective_cutoff, extract_candidates
 
           cycle = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
           args = SimpleNamespace(since=cycle.isoformat(), lookback_minutes=60, max_age_minutes=60)
