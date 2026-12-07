@@ -1,33 +1,44 @@
 # GMVPN Telegram Discovery Scraper
 
-Independent MTProto discovery worker for newly published Telegram posts. It is designed to run in the existing GMVPN backend ingestion phase, before Xray tests.
+Independent MTProto discovery worker for recently published Telegram posts. It runs in the existing GMVPN backend ingestion phase, before Xray tests.
 
 ## Behavior
 
-- Dedicated Telegram user account and Telethon StringSession.
-- Global MTProto message search; no historical channel crawling.
-- Strict message-date cutoff; old posts are ignored.
-- Reuses the backend canonical config parser and database adapter.
-- Checks exact-link and semantic hashes against the current raw_configs table.
-- If a config was deleted from raw_configs, a new post containing it can add it again.
-- Credentials and session strings never belong in the repository.
+- Reuses the same Telegram account session and proxy settings as the established 13-channel backend scraper.
+- Runs seven global MTProto search terms, each with its own result quota.
+- Deduplicates Telegram messages across search terms before counting them against the global unique-message safety cap.
+- Deduplicates extracted config links both within the run and against exact/semantic identities in the backend database.
+- Extracts direct VLESS, VMess, Trojan, Shadowsocks, SSR, Hysteria2 and HY2 links from message text, nested JSON strings, JSON arrays/objects and JSONL.
+- Scans supported text/document attachments (.txt, .json, .jsonl, .ndjson, .yaml, .yml, .conf and .config), with a 5 MiB per-file limit.
+- Automatic backend mode accepts messages published from **one hour before the backend cycle started** through the time of discovery. Older posts are ignored.
+- Manual mode defaults to the last 60 minutes unless a different `--max-age-minutes` is supplied.
+- Logs raw search hits, unique messages, duplicate messages, old messages, eligible messages, messages containing configs, candidates, and per-query counts.
+- FloodWait stops the scan safely; it is never bypassed.
 
-## Limits
+## Search and time limits
 
-Automatic defaults: 60 seconds, 160 messages and 100 candidate configs. FloodWait stops the scan safely. Global search is not exhaustive coverage of all Telegram content. This version does not authorize paid Telegram Stars searches.
+Automatic defaults: 60 seconds, 280 unique messages globally, 40 results per search term and 100 candidate configs. The seven query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
 
-## Secrets
+Global MTProto search is not exhaustive coverage of every Telegram channel or message. It is limited by Telegram's search behavior and the terms above.
 
-TG_DISCOVERY_API_ID, TG_DISCOVERY_API_HASH, TG_DISCOVERY_SESSION_STRING. Automatic ingestion also requires SQLITE_PATH and backend source on PYTHONPATH.
+## Credentials
+
+The backend automatic workflow reuses existing secrets:
+- `TG_API_ID`
+- `TG_API_HASH`
+- `TG_SESSION_STRING`
+- Existing `TG_PROXY_*` settings, when configured.
+
+The manual workflow uses those same secret names. No additional discovery secrets are required. Secrets and session strings must never be committed to this repository.
 
 ## Manual dry-run
 
-Install requirements and run:
+The manual workflow reports candidates without inserting them into the backend database or changing subscription publication. Run it from Actions > Telegram discovery manual test.
 
-    PYTHONPATH=/path/to/gmvpn-backend python run_scraper.py --mode manual --max-age-minutes 30 --max-messages 100 --max-configs 50 --timeout-seconds 120 --dry-run
+Equivalent local command:
 
-Manual workflow runs are dry-run by default and do not change production data.
+    PYTHONPATH=/path/to/gmvpn-backend python run_scraper.py --mode manual --max-age-minutes 60 --max-messages 280 --per-query-limit 40 --max-configs 100 --timeout-seconds 120 --dry-run
 
 ## Backend integration
 
-The worker is called during the existing backend collection phase. It does not start another backend cycle, run Xray tests, publish subscriptions, or modify Probe behavior.
+The worker is called during the existing backend collection phase, sequentially after the established 13-channel scraper disconnects. It does not start another backend cycle, run Xray tests, publish subscriptions, or modify Probe behavior.
