@@ -58,7 +58,6 @@ jobs:
           TG_DISCOVERY_API_ID: ${{ secrets.TG_DISCOVERY_API_ID }}
           TG_DISCOVERY_API_HASH: ${{ secrets.TG_DISCOVERY_API_HASH }}
           TG_DISCOVERY_SESSION_STRING: ${{ secrets.TG_DISCOVERY_SESSION_STRING }}
-        env:
           PYTHONPATH: ${{ github.workspace }}/backend
         run: |
           set -euo pipefail
