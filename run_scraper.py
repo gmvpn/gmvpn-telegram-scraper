@@ -99,7 +99,6 @@ async def discover(args) -> int:
                 break
             async for message in client.iter_messages(
                 None, search=term, limit=min(PER_QUERY_LIMIT, max_messages - messages_seen),
-                offset_date=since,
             ):
                 if messages_seen >= max_messages or len(candidates) >= max_configs:
                     stop_reason = "configured limit reached"
