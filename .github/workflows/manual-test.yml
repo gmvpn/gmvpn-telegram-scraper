@@ -38,6 +38,12 @@ jobs:
     steps:
       - name: Checkout scraper
         uses: actions/checkout@v4
+      - name: Checkout backend parser and database adapter
+        uses: actions/checkout@v4
+        with:
+          repository: gmvpn/gmvpn-backend
+          ref: main
+          path: backend
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -52,6 +58,8 @@ jobs:
           TG_DISCOVERY_API_ID: ${{ secrets.TG_DISCOVERY_API_ID }}
           TG_DISCOVERY_API_HASH: ${{ secrets.TG_DISCOVERY_API_HASH }}
           TG_DISCOVERY_SESSION_STRING: ${{ secrets.TG_DISCOVERY_SESSION_STRING }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
         run: |
           set -euo pipefail
           python run_scraper.py \
