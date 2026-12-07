@@ -5,7 +5,7 @@ Independent MTProto discovery worker for recently published Telegram posts. It r
 ## Behavior
 
 - Reuses the same Telegram account session and proxy settings as the established 13-channel backend scraper.
-- Runs seven global MTProto search terms, each with its own result quota.
+- Runs six global MTProto search terms, each with its own result quota.
 - Deduplicates Telegram messages across search terms before counting them against the global unique-message safety cap.
 - Deduplicates extracted config links both within the run and against exact/semantic identities in the backend database.
 - Extracts direct VLESS, VMess, Trojan, Shadowsocks, SSR, Hysteria2 and HY2 links from message text, nested JSON strings, JSON arrays/objects and JSONL.
@@ -17,7 +17,7 @@ Independent MTProto discovery worker for recently published Telegram posts. It r
 
 ## Search and time limits
 
-Automatic defaults: 60 seconds, 280 unique messages globally, 40 results per search term and 100 candidate configs. The seven query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
+Automatic defaults: 60 seconds, 700 unique messages globally, 100 results per search term and 1,000 candidate configs. The seven query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
 
 Global MTProto search is not exhaustive coverage of every Telegram channel or message. It is limited by Telegram's search behavior and the terms above.
 
@@ -37,7 +37,7 @@ The manual workflow reports candidates without inserting them into the backend d
 
 Equivalent local command:
 
-    PYTHONPATH=/path/to/gmvpn-backend python run_scraper.py --mode manual --max-age-minutes 60 --max-messages 280 --per-query-limit 40 --max-configs 100 --timeout-seconds 120 --dry-run
+    PYTHONPATH=/path/to/gmvpn-backend python run_scraper.py --mode manual --max-age-minutes 60 --max-messages 700 --per-query-limit 100 --max-configs 1000 --timeout-seconds 120 --dry-run
 
 ## Backend integration
 
