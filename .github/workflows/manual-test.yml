@@ -4,19 +4,24 @@ on:
   workflow_dispatch:
     inputs:
       max_age_minutes:
-        description: "Only consider posts newer than this many minutes"
+        description: "Only consider posts newer than this many minutes when no cycle timestamp is supplied"
         required: true
-        default: "30"
+        default: "60"
         type: string
       max_messages:
-        description: "Maximum messages to inspect"
+        description: "Global maximum unique messages across all search terms"
         required: true
-        default: "100"
+        default: "280"
+        type: string
+      per_query_limit:
+        description: "Independent result budget for each of the seven search terms"
+        required: true
+        default: "40"
         type: string
       max_configs:
         description: "Maximum candidate configs to report"
         required: true
-        default: "50"
+        default: "100"
         type: string
       timeout_seconds:
         description: "Hard execution budget in seconds"
@@ -55,9 +60,14 @@ jobs:
           pip install -r requirements.txt
       - name: Run new-only MTProto dry-run
         env:
-          TG_DISCOVERY_API_ID: ${{ secrets.TG_DISCOVERY_API_ID }}
-          TG_DISCOVERY_API_HASH: ${{ secrets.TG_DISCOVERY_API_HASH }}
-          TG_DISCOVERY_SESSION_STRING: ${{ secrets.TG_DISCOVERY_SESSION_STRING }}
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION_STRING: ${{ secrets.TG_SESSION_STRING }}
+          TG_PROXY_HOST: ${{ secrets.TG_PROXY_HOST }}
+          TG_PROXY_PORT: ${{ secrets.TG_PROXY_PORT }}
+          TG_PROXY_RDNS: ${{ secrets.TG_PROXY_RDNS }}
+          TG_PROXY_USER: ${{ secrets.TG_PROXY_USER }}
+          TG_PROXY_PASS: ${{ secrets.TG_PROXY_PASS }}
           PYTHONPATH: ${{ github.workspace }}/backend
         run: |
           set -euo pipefail
@@ -65,6 +75,7 @@ jobs:
             --mode manual \
             --max-age-minutes "${{ inputs.max_age_minutes }}" \
             --max-messages "${{ inputs.max_messages }}" \
+            --per-query-limit "${{ inputs.per_query_limit }}" \
             --max-configs "${{ inputs.max_configs }}" \
             --timeout-seconds "${{ inputs.timeout_seconds }}" \
             --dry-run

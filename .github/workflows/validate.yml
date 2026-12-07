@@ -12,14 +12,52 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout scraper
+        uses: actions/checkout@v4
+      - name: Checkout backend parser
+        uses: actions/checkout@v4
+        with:
+          repository: gmvpn/gmvpn-backend
+          ref: main
+          path: backend
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install YAML validator
-        run: python -m pip install pyyaml
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyyaml
       - name: Compile Python
         run: python -m py_compile run_scraper.py
+      - name: Test cutoff, JSON extraction and candidate parsing
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+          from types import SimpleNamespace
+          from run_scraper import _candidate_texts, effective_cutoff, extract_candidates
+
+          cycle = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
+          args = SimpleNamespace(since=cycle.isoformat(), lookback_minutes=60, max_age_minutes=60)
+          assert effective_cutoff(args) == cycle - timedelta(hours=1)
+
+          link = "vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls"
+          payload = json.dumps({"outbounds": [{"tag": "proxy", "server_link": link}]})
+          texts = list(_candidate_texts(payload))
+          assert link in texts
+
+          rows = list(extract_candidates(payload, "test", 1, cycle))
+          assert len(rows) == 1, rows
+          assert rows[0][2] == "vless"
+          assert len(list(extract_candidates(link + "\n" + link, "test", 2, cycle))) == 1
+
+          jsonl = '{"config":"' + link + '"}\n{"note":"no proxy"}'
+          assert len(list(extract_candidates(jsonl, "test", 3, cycle))) == 1
+          print("cutoff, JSON/JSONL extraction, direct-link extraction and dedup tests passed")
+          PY
       - name: Validate workflow YAML files
         run: |
           python - <<'PY'
