@@ -17,7 +17,7 @@ Independent MTProto discovery worker for recently published Telegram posts. It r
 
 ## Search and time limits
 
-Automatic defaults: 60 seconds, 700 unique messages globally, 100 results per search term and 1,000 candidate configs. The seven query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
+Automatic defaults: 60 seconds, 700 unique messages globally, 100 results per search term and 1,000 candidate configs. The six query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
 
 Global MTProto search is not exhaustive coverage of every Telegram channel or message. It is limited by Telegram's search behavior and the terms above.
 
