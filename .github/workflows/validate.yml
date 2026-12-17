@@ -60,7 +60,26 @@ jobs:
 
           jsonl = '{"config":"' + link + '"}\n{"note":"no proxy"}'
           assert len(list(extract_candidates(jsonl, "test", 3, cycle))) == 1
-          print("cutoff, JSON/JSONL extraction, direct-link extraction and dedup tests passed")
+
+          native_singbox = json.dumps({"outbounds": [{"type": "tuic", "tag": "proxy", "server": "example.com", "server_port": 443}]})
+          native_rows = list(extract_candidates(native_singbox, "test", 4, cycle))
+          assert len(native_rows) == 1 and native_rows[0][2] == "sing-box", native_rows
+
+          native_xray = json.dumps({"outbounds": [{"protocol": "vless", "tag": "proxy", "settings": {"vnext": []}}]})
+          xray_rows = list(extract_candidates(native_xray, "test", 5, cycle))
+          assert len(xray_rows) == 1 and xray_rows[0][2] == "xray", xray_rows
+
+          wireguard = """[Interface]
+          PrivateKey = private-key
+          Address = 10.0.0.2/32
+          [Peer]
+          PublicKey = peer-key
+          Endpoint = vpn.example.com:51820
+          AllowedIPs = 0.0.0.0/0
+          """
+          wg_rows = list(extract_candidates(wireguard, "test", 6, cycle))
+          assert len(wg_rows) == 1 and wg_rows[0][2] == "sing-box", wg_rows
+          print("cutoff, URI/JSON/JSONL/native sing-box/native Xray/WireGuard extraction and dedup tests passed")
           PY
       - name: Validate workflow YAML files
         run: |
