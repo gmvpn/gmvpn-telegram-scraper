@@ -21,13 +21,14 @@ except Exception:
     socks = None
 
 try:
-    from app.config_links import CONFIG_REGEX, canonical_protocol, normalize_config_link
+    from app.config_links import CONFIG_REGEX, canonical_protocol, extract_config_candidates, normalize_config_link
     from app.deduplicator import calculate_dedup_hash
     from app.db import Database
 except ImportError:
     CONFIG_REGEX = None
     canonical_protocol = None
     normalize_config_link = None
+    extract_config_candidates = None
     calculate_dedup_hash = None
     Database = None
 
@@ -150,12 +151,18 @@ def _candidate_texts(text: str):
 
 
 def extract_candidates(text: str, source: str, message_id: int, message_date: datetime):
-    if not CONFIG_REGEX:
+    if not CONFIG_REGEX or not extract_config_candidates:
         raise RuntimeError("Backend modules unavailable; set PYTHONPATH to backend source")
     seen = set()
     for candidate_text in _candidate_texts(text or ""):
-        for match in CONFIG_REGEX.finditer(candidate_text):
-            link = normalize_config_link(match.group())
+        # Reuse the backend's canonical extractor so Telegram has identical
+        # URI, Base64, Clash YAML, native sing-box/Xray JSON/YAML and
+        # WireGuard wg-quick behavior instead of scanning only URI strings.
+        extracted = extract_config_candidates(candidate_text)
+        if not extracted:
+            extracted = [match.group() for match in CONFIG_REGEX.finditer(candidate_text)]
+        for candidate in extracted:
+            link = normalize_config_link(candidate)
             if not link:
                 continue
             link_hash = hashlib.md5(link.encode("utf-8", "ignore")).hexdigest()
