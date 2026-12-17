@@ -369,6 +369,11 @@ async def discover(args) -> int:
 
                     if message_date < cutoff:
                         old_messages += 1
+                        # Old posts count against this term's quota too; otherwise
+                        # a term with only stale results could consume the global
+                        # message budget and starve every later protocol search.
+                        if term_unique >= per_query_limit:
+                            break
                         continue
 
                     eligible_messages += 1
