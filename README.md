@@ -8,7 +8,7 @@ Independent MTProto discovery worker for recently published Telegram posts. It r
 - Runs six global MTProto search terms, each with its own result quota.
 - Deduplicates Telegram messages across search terms before counting them against the global unique-message safety cap.
 - Deduplicates extracted config links both within the run and against exact/semantic identities in the backend database.
-- Extracts direct VLESS, VMess, Trojan, Shadowsocks, SSR, Hysteria2 and HY2 links from message text, nested JSON strings, JSON arrays/objects and JSONL.
+- Extracts direct VLESS, VMess, Trojan, Shadowsocks, Hysteria2 and HY2 links from message text, nested JSON strings, JSON arrays/objects and JSONL.
 - Scans supported text/document attachments (.txt, .json, .jsonl, .ndjson, .yaml, .yml, .conf and .config), with a 5 MiB per-file limit.
 - Automatic backend mode accepts messages published from **one hour before the backend cycle started** through the time of discovery. Older posts are ignored.
 - Manual mode defaults to the last 60 minutes unless a different `--max-age-minutes` is supplied.
