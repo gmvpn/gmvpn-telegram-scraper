@@ -5,10 +5,10 @@ Independent MTProto discovery worker for recently published Telegram posts. It r
 ## Behavior
 
 - Reuses the same Telegram account session and proxy settings as the established 13-channel backend scraper.
-- Runs sixteen global MTProto search terms, each with its own result quota.
+- Runs twenty-five global MTProto search terms, including protocol names and targeted proxy/config phrases, each with its own result quota.
 - Deduplicates Telegram messages across search terms before counting them against the global unique-message safety cap.
 - Deduplicates extracted config links both within the run and against exact/semantic identities in the backend database.
-- Extracts VLESS, VMess, Trojan, Shadowsocks, Hysteria/Hysteria2, TUIC, AnyTLS, ShadowTLS, SOCKS, NaiveProxy, WireGuard and MASQUE links from message text, nested JSON strings, JSON arrays/objects and JSONL. SSR is deliberately excluded because neither pinned Core adapter supports it.
+- Extracts VLESS, VMess, Trojan, Shadowsocks, Hysteria/Hysteria2, TUIC, AnyTLS, ShadowTLS, SOCKS, HTTP(S) proxies with credentials, SSH, NaiveProxy, WireGuard and MASQUE links from message text, nested JSON strings, JSON arrays/objects and JSONL. It also scans Native sing-box, Xray and Clash YAML/JSON documents. SSR is deliberately excluded because neither pinned Core adapter supports it.
 - Scans supported text/document attachments (.txt, .json, .jsonl, .ndjson, .yaml, .yml, .conf and .config), with a 5 MiB per-file limit.
 - Automatic backend mode accepts messages published from **one hour before the backend cycle started** through the time of discovery. Older posts are ignored.
 - Manual mode defaults to the last 60 minutes unless a different `--max-age-minutes` is supplied.
@@ -17,7 +17,7 @@ Independent MTProto discovery worker for recently published Telegram posts. It r
 
 ## Search and time limits
 
-Automatic defaults: 60 seconds, 700 unique messages globally, 100 results per search term and 1,000 candidate configs. The sixteen query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
+Automatic defaults: 60 seconds, 700 unique messages globally, 100 results per search term and 1,000 candidate configs. The twenty-five query quotas are independent; duplicate message IDs returned by more than one term are not counted twice. The global unique-message cap and timeout remain safety limits.
 
 Global MTProto search is not exhaustive coverage of every Telegram channel or message. It is limited by Telegram's search behavior and the terms above.
 
