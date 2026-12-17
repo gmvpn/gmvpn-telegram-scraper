@@ -49,7 +49,6 @@ SEARCH_TERMS = (
     "wireguard config",
     "masque",
     "naiveproxy",
-    "shadowsocks",
     "socks proxy",
     "ssh proxy",
     "http proxy",
